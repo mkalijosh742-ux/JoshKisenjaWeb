@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JustVibe006</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#efe9ff;--ink:#1b1340;--pk:#ff5fa2;--mn:#5ce1b4;--yl:#ffd84d;--bl:#7aa7ff;--w:#fff}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:560px;margin:auto;padding:14px 14px 190px}
+button,input{font:inherit;color:inherit}input{width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;background:var(--w);margin:5px 0}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:14px;background:var(--w);padding:10px 12px;box-shadow:3px 3px 0 var(--ink);font-weight:600}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.top{text-align:center;margin:8px 0 18px}.logo{font:700 2.4rem Fredoka,system-ui,sans-serif;letter-spacing:-1px}
+.logo span{background:var(--yl);border:2px solid var(--ink);border-radius:12px;padding:0 9px;margin-left:5px;display:inline-block;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--ink)}
+.top small{display:block;margin-top:6px;color:#5b4f93}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tab{padding:20px 8px;font:600 1.1rem Fredoka,system-ui,sans-serif;background:var(--c)}
+.tab i{display:block;font-style:normal;font-size:2rem}.tab.on{transform:translate(3px,3px);box-shadow:none}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.it{background:var(--w);font-size:.9rem;padding:8px 11px;box-shadow:2px 2px 0 var(--ink)}.it b{margin-left:7px;background:var(--yl);border-radius:8px;padding:1px 7px}
+.new{background:var(--mn)}.ghost{background:transparent;box-shadow:none;width:100%;margin-top:8px}.big{width:100%;background:var(--pk);font:700 1.15rem Fredoka,system-ui,sans-serif;padding:14px;margin-top:8px}
+.card,.row{background:var(--w);border:2px solid var(--ink);border-radius:14px;padding:12px;margin:10px 0}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;margin:6px 0}
+.mut,small.mut{color:#5b4f93}.help{display:block;text-align:center;margin-top:22px;padding:14px;border:2px dashed var(--ink);border-radius:14px;color:var(--ink);font-weight:700;text-decoration:none}
+.bar{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow:auto;background:var(--w);border-top:2px solid var(--ink);padding:12px 16px 16px;max-width:560px;margin:auto}
+.ln{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.ln button{padding:2px 10px;box-shadow:none}.cn{font-weight:700;color:var(--pk);margin-top:6px}
+.modal{position:fixed;inset:0;background:#1b134088;display:flex;align-items:flex-end;justify-content:center;z-index:5}.sheet{background:var(--bg);width:100%;max-width:560px;border:2px solid var(--ink);border-radius:20px 20px 0 0;padding:18px}
+.chips{display:flex;gap:8px;margin:10px 0}.chips button{flex:1}.chips .on{background:var(--yl)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--mn);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;z-index:9;box-shadow:3px 3px 0 var(--ink)}
+.err{color:#c4004f;margin-top:8px}.pi{width:80px;padding:6px;margin:0}h2{font-family:Fredoka,system-ui,sans-serif}h3{margin:16px 0 4px;font-family:Fredoka,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+// 1) Paste your Supabase values (Project Settings > API) and your help link:
+const SB_URL='https://emnipvmagtsddjpxvafm.supabase.co',SB_KEY='sb_publishable_BbfF5gt9JTb1GrzpeIB9LQ_z36ClyYE',HELP_URL='https://example.com';
+const sb=supabase.createClient(SB_URL,SB_KEY),$=s=>document.querySelector(s),app=$('#app');
+const TABS=[['print','🖨️','Printing work','var(--pk)'],['ps4','🎮','PS4 gaming','var(--bl)'],['item','🛍️','Sold an item','var(--yl)'],['service','✨','Other services','var(--mn)']];
+let me,items=[],cart=[],tab=null,client=1;const kes=n=>'KSh '+Number(n||0).toLocaleString();
+const head=()=>`<div class=top><div class=logo>JustVibe<span>006</span></div><small>good vibes, serious business</small></div>`;
+const sheet=h=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class=sheet>${h}</div>`;document.body.append(m);m.querySelector('#x').onclick=()=>m.remove();return m};
+async function boot(){const{data:{session}}=await sb.auth.getSession();session?start():login()}
+function login(){app.innerHTML=head()+`<div class=card><input id=u placeholder="Working ID" autocapitalize=off><input id=p type=password placeholder="Password"><button class=big id=go>Let's go</button><p id=err class=err></p></div>`;
+ $('#go').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('#u').value.trim().toLowerCase().split('@')[0]+'@justvibe006.app',password:$('#p').value});error?$('#err').textContent=(error.message=='Invalid login credentials'?'Wrong ID or password. Check both and try again.':'Problem: '+error.message):start()}}
+async function start(){const{data:{user}}=await sb.auth.getUser();const r=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();me=r.data;if(!me){app.innerHTML=head()+'<div class=card>Logged in, but this account has no profile row. In Supabase, check the SQL ran fully, then delete this user and create it again.<br><small>Details: '+(r.error?r.error.message:'no row found for user '+user.id)+'</small></div><button class=ghost id=out>Log out</button>';$('#out').onclick=logout;return}await loadItems();me.role=='owner'?owner():worker()}
+async function loadItems(){({data:items}=await sb.from('items').select('*').eq('active',true).order('price'))}
+const logout=async()=>{await sb.auth.signOut();login()};
+
+/* ---------- worker ---------- */
+function worker(){app.innerHTML=head()+`<div id=shop></div><div class=grid>${TABS.map(t=>`<button class="tab ${tab==t[0]?'on':''}" style="--c:${t[3]}" data-t=${t[0]}><i>${t[1]}</i>${t[2]}</button>`).join('')}</div><div id=items></div><h3>Today</h3><div id=hist></div><a class=help href="${HELP_URL}" target=_blank rel=noopener>🆘 Get help</a><button class=ghost id=out>Log out</button><div id=cart></div>`;
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;worker()});$('#out').onclick=logout;showItems();showCart();hist();shopBar()}
+async function shopBar(){const{data}=await sb.from('shifts').select('*').is('closed_at',null).limit(1),s=data&&data[0],tm=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('#shop').innerHTML=`<div class=card style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${s?'🟢 Open since '+tm(s.opened_at):'🔴 Shop is closed'}</span><button id=sh>${s?'Close shop':'Open shop'}</button></div>`;
+ $('#sh').onclick=async()=>{if(s&&!confirm('Close shop now?'))return;await sb.rpc(s?'close_shop':'open_shop');shopBar()}}
+function showItems(){if(!tab)return;const l=items.filter(i=>i.tab==tab);
+ $('#items').innerHTML=`<div class=sub>${l.map(i=>`<button class=it data-id=${i.id}>${i.name}<b>${i.price}</b></button>`).join('')}${tab=='item'||tab=='service'?'<button class="it new" id=new>＋ New</button>':''}</div>${tab=='print'?`<button class=ghost id=cl>👤 Add client (now client ${client})</button>`:''}`;
+ document.querySelectorAll('.it[data-id]').forEach(b=>b.onclick=()=>add(items.find(i=>i.id==b.dataset.id)));
+ if($('#new'))$('#new').onclick=newItem;if($('#cl'))$('#cl').onclick=()=>{client++;showItems();showCart()}}
+function add(i){const c=i.tab=='print'?client:0,l=cart.find(x=>x.id==i.id&&x.c==c);l?l.q++:cart.push({id:i.id,tab:i.tab,name:i.name,p:i.price,q:1,c});showCart()}
+function showCart(){const el=$('#cart');if(!cart.length){el.innerHTML='';return}
+ const tot=cart.reduce((s,l)=>s+l.p*l.q,0);let last=-1,h='<div class=bar>';
+ cart.slice().sort((a,b)=>a.c-b.c).forEach(l=>{if(l.c&&l.c!=last){h+=`<div class=cn>Client ${l.c}</div>`;last=l.c}
+  h+=`<div class=ln><span>${l.name} ${l.p}</span><span><button data-k="${l.id}_${l.c}" data-d=-1>−</button> ${l.q} <button data-k="${l.id}_${l.c}" data-d=1>＋</button></span></div>`});
+ el.innerHTML=h+`<button class=big id=pay>Pay ${kes(tot)}</button></div>`;
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const l=cart.find(x=>x.id+'_'+x.c==b.dataset.k);l.q+=+b.dataset.d;if(l.q<1)cart.splice(cart.indexOf(l),1);showCart()});$('#pay').onclick=()=>pay(tot)}
+function pay(tot){const m=sheet(`<h2>Should be ${kes(tot)}</h2><div class=chips><button data-m=cash class=on>Cash</button><button data-m=till>Till</button><button data-m=both>Both</button></div><div id=f></div><button class=big id=ok>Save sale</button><button class=ghost id=x>Cancel</button>`);
+ let mode='cash';const f=m.querySelector('#f'),v=s=>+(m.querySelector(s)?.value||0);
+ const draw=()=>f.innerHTML=mode=='both'?`<input id=c type=number inputmode=numeric placeholder="Paid in cash"><input id=t type=number inputmode=numeric placeholder="Paid through till">`:`<input id=a type=number inputmode=numeric value=${tot}>`;draw();
+ m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;m.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));draw()});
+ m.querySelector('#ok').onclick=async()=>{const cash=mode=='cash'?v('#a'):mode=='both'?v('#c'):0,till=mode=='till'?v('#a'):mode=='both'?v('#t'):0,id=crypto.randomUUID();
+  const r=await sb.from('txns').insert({id,method:mode,cash,till,expected:tot});if(r.error)return alert('Sale not saved: '+r.error.message);
+  await sb.from('sale_lines').insert(cart.map(l=>({txn_id:id,tab:l.tab,item_name:l.name,unit_price:l.p,qty:l.q,client_no:l.c||null})));
+  cart=[];client=1;m.remove();showCart();showItems();undo(id);hist()}}
+function undo(id){const t=document.createElement('div');t.className='toast';t.innerHTML='Sale saved <button>Undo</button>';document.body.append(t);
+ t.querySelector('button').onclick=async()=>{await sb.from('txns').delete().eq('id',id);t.remove();hist()};setTimeout(()=>t.remove(),15000)}
+async function hist(){const s=new Date();s.setHours(0,0,0,0);const{data}=await sb.from('txns').select('*,sale_lines(*)').gte('created_at',s.toISOString()).order('created_at',{ascending:false});
+ $('#hist').innerHTML=(data||[]).map(t=>`<div class=row><span>${new Date(t.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} ${t.sale_lines.map(l=>l.qty+'× '+l.item_name).join(', ')}</span><b>${kes(t.cash+t.till)}</b></div>`).join('')||'<p class=mut>No sales yet today. Tap a tab to start.</p>'}
+function sim(a,b){if(a.includes(b)||b.includes(a))return 1;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return 1-d[b.length]/Math.max(a.length,b.length)}
+function newItem(){const m=sheet(`<h2>New ${tab=='item'?'item':'service'}</h2><input id=n placeholder="Name"><div id=sg class=sub></div><input id=pr type=number inputmode=numeric placeholder="Price"><button class=big id=ok>Add to sale</button><button class=ghost id=x>Cancel</button>`),n=m.querySelector('#n');
+ n.oninput=()=>{const q=n.value.toLowerCase().trim(),h=q?items.filter(i=>i.tab==tab&&sim(i.name.toLowerCase(),q)>.6).slice(0,4):[];
+  m.querySelector('#sg').innerHTML=h.length?'<small class=mut>Already in the system? Tap it:</small>'+h.map(i=>`<button class=it data-id=${i.id}>${i.name}<b>${i.price}</b></button>`).join(''):'';
+  m.querySelectorAll('#sg [data-id]').forEach(b=>b.onclick=()=>{add(items.find(i=>i.id==b.dataset.id));m.remove()})};
+ m.querySelector('#ok').onclick=async()=>{const name=n.value.trim(),price=+m.querySelector('#pr').value;if(!name||!price)return;
+  const{data,error}=await sb.from('items').insert({tab,name,price,approved:false}).select().single();if(error)return alert(error.message);items.push(data);add(data);m.remove();showItems()}}
+
+/* ---------- owner ---------- */
+function owner(){app.innerHTML=head()+`<div class=chips>${['Overview','Sales log','Items','Workers'].map((n,i)=>`<button data-o=${i} class="${i?'':'on'}">${n}</button>`).join('')}</div><div id=ov></div><button class=ghost id=out>Log out</button>`;
+ $('#out').onclick=logout;document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x==b));ov(+b.dataset.o)});ov(0)}
+async function ov(n){const el=$('#ov');el.innerHTML='<p class=mut>Loading…</p>';
+ if(n<2){const s=new Date();s.setDate(s.getDate()-31);const{data}=await sb.from('txns').select('*,sale_lines(*)').gte('created_at',s.toISOString()).order('created_at',{ascending:false});
+  if(n==1){el.innerHTML=data.map(t=>`<div class=row><span>${new Date(t.created_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br><small class=mut>${t.sale_lines.map(l=>l.qty+'× '+l.item_name+(l.client_no?' (client '+l.client_no+')':'')).join(', ')}</small></span><span style="text-align:right"><b>${kes(t.cash+t.till)}</b><br><small class=mut>should be ${kes(t.expected)} <a href=# data-del=${t.id}>🗑</a></small></span></div>`).join('')||'<p class=mut>No sales yet.</p>';
+   el.querySelectorAll('[data-del]').forEach(a=>a.onclick=async e=>{e.preventDefault();if(confirm('Delete this sale?')){await sb.from('txns').delete().eq('id',a.dataset.del);ov(1)}});return}
+  const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),wk=new Date(d0);wk.setDate(d0.getDate()-((d0.getDay()+6)%7));const mo=new Date(now.getFullYear(),now.getMonth(),1);
+  const sum=f=>{const r={cash:0,till:0,exp:0,tabs:{}};data.filter(t=>new Date(t.created_at)>=f).forEach(t=>{r.cash+=t.cash;r.till+=t.till;r.exp+=t.expected;t.sale_lines.forEach(l=>r.tabs[l.tab]=(r.tabs[l.tab]||0)+l.unit_price*l.qty)});return r};
+  el.innerHTML=[['Today',d0],['This week',wk],['This month',mo]].map(([k,f])=>{const r=sum(f);return `<div class=card><small class=mut>${k}</small><h2>${kes(r.cash+r.till)}</h2><small class=mut>Cash ${kes(r.cash)}, till ${kes(r.till)}, should be ${kes(r.exp)}</small><div style="margin-top:6px">${TABS.map(t=>t[1]+' '+kes(r.tabs[t[0]])).join('<br>')}</div></div>`}).join('')+await hoursCard();return}
+ if(n==2){await loadItems();el.innerHTML=TABS.map(t=>`<h3>${t[2]}</h3>`+items.filter(i=>i.tab==t[0]).map(i=>`<div class=row><span>${i.name}${i.approved?'':' 🆕 needs approval'}</span><span><input class=pi type=number value=${i.price} data-p=${i.id}> <button data-ap=${i.id}>✔</button> <button data-rm=${i.id}>🗑</button></span></div>`).join('')+`<button class=ghost data-add=${t[0]}>＋ Add to ${t[2]}</button>`).join('');
+  const up=async(id,o)=>{await sb.from('items').update(o).eq('id',id);ov(2)};
+  el.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>up(i.dataset.p,{price:+i.value}));el.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>up(b.dataset.ap,{approved:true}));
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>confirm('Remove this item?')&&up(b.dataset.rm,{active:false}));
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const name=prompt('Name?'),price=+prompt('Price?');if(name&&price){await sb.from('items').insert({tab:b.dataset.add,name,price});ov(2)}});return}
+ const{data}=await sb.from('profiles').select('*');el.innerHTML=data.map(p=>`<div class=row><span>${p.work_id}</span><small class=mut>${p.role}</small></div>`).join('')+'<p class=mut style="margin-top:10px">To add or delete a worker, use Supabase: Authentication > Users. Email format: workid@justvibe006.app</p>'}
+async function hoursCard(){const{data}=await sb.from('shifts').select('*').order('opened_at',{ascending:false}).limit(7),f=d=>d?new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'still open';
+ return `<div class=card><h3 style="margin-top:0">Shop hours</h3>${(data||[]).map(s=>`<div class=ln><span>${new Date(s.opened_at).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}</span><span>${f(s.opened_at)} to ${f(s.closed_at)}</span></div>`).join('')||'<p class=mut>No shifts recorded yet.</p>'}</div>`}
+const showErr=e=>document.body.insertAdjacentHTML('afterbegin',`<div class=card style="background:#ffd5e5">⚠️ ${e.message||(e.reason&&e.reason.message)||e.reason}</div>`);addEventListener('error',showErr);addEventListener('unhandledrejection',showErr);
+boot();
+</script></body></html>
